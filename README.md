@@ -1,79 +1,80 @@
-# FAQ Chatbot (NLP + Cosine Similarity)
+# Language Translator
 
-A simple AI chatbot that answers questions by matching user input against
-a set of FAQs using TF-IDF and cosine similarity.
+A simple desktop translator app made with Python and Tkinter. It can translate
+text between different languages, copy the translated result, and play the
+translation as speech.
 
-## How it works
+---
 
-1. **faqs.json** — your FAQ dataset (question + answer pairs). Edit this
-   file to add FAQs for your own product/topic.
-2. **chatbot.py** — core NLP logic:
-   - Preprocesses text (lowercase, remove punctuation, remove stopwords,
-     lemmatize using NLTK)
-   - Converts all FAQ questions into TF-IDF vectors (scikit-learn)
-   - When the user asks something, it's preprocessed and vectorized the
-     same way, then compared against every FAQ question using
-     **cosine similarity**
-   - The FAQ with the highest similarity score is returned as the answer
-   - If the best score is below a threshold (0.25), the bot says it
-     doesn't understand instead of returning a random/wrong answer
-3. **app.py** — Flask web server exposing a `/chat` API endpoint
-4. **templates/index.html** — a simple WhatsApp-style chat UI
+## Features
+
+- Source and target language selection
+- Auto detect option for the source language
+- Text translation using `deep-translator`
+- Character counter while typing
+- Copy translated text to clipboard
+- Listen to translated text using text-to-speech
+- Swap source and target languages
+
+---
+
+## Requirements
+
+- Python 3.8+
+- Internet connection
+
+---
 
 ## Setup
+
+Install the required packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The first run will auto-download required NLTK data (punkt, stopwords,
-wordnet) — this needs an internet connection once.
-
-## Run in terminal (no UI)
+Run the app:
 
 ```bash
-python chatbot.py
+python translator_app.py
 ```
 
-Type your questions, type `quit` to exit.
+## How to Use
 
-## Run with web UI
+1. Select the source language or keep it as "Auto Detect".
+2. Select the target language.
+3. Type or paste text in the input box.
+4. Click **Translate**.
+5. Use **Copy** to copy the result or **Listen** to hear it.
+6. Use the swap button to switch the selected languages.
 
-```bash
-python app.py
+---
+
+## Troubleshooting
+
+| Problem | Likely Cause / Fix |
+|---|---|
+| `Translation Error` popup | Usually no internet connection, or the translation service is briefly limiting requests. Wait a few seconds and click Translate again. |
+| No sound when clicking Listen | Check your system's default audio output; `pygame` needs an active audio device. On Linux you may need `libsdl2` system packages installed for `pygame` to work correctly. |
+| `gTTS` raises a connection error | `gTTS` needs internet access, so make sure you are online. |
+| Language not in dropdown | The list in `LANGUAGES` (top of `translator_app.py`) is a curated subset. `deep-translator`'s `GoogleTranslator().get_supported_languages(as_dict=True)` can give you the full list to add more. |
+| App window looks slightly different across OSes | Tkinter's `ttk` widgets (like the dropdowns) render using the OS's native theme engine for some elements; colors for custom buttons and cards stay consistent everywhere. |
+
+---
+
+## Project Files
+
+```
+trans/
+├── translator_app.py
+├── requirements.txt
+└── README.md
 ```
 
-Then open **http://127.0.0.1:5000** in your browser.
+---
 
-## Customizing for your own product
+## Notes
 
-Just edit `faqs.json` — add as many question/answer pairs as you like:
-
-```json
-[
-  {
-    "question": "Your question here?",
-    "answer": "Your answer here."
-  }
-]
-```
-
-No code changes needed — the chatbot rebuilds its vectors automatically
-from whatever is in this file.
-
-## Tuning the matching
-
-In `chatbot.py`:
-- `SIMILARITY_THRESHOLD` (default `0.25`) — raise it to make the bot
-  more cautious (says "I don't know" more often), lower it to make it
-  always attempt an answer.
-
-## Possible upgrades
-
-- Swap TF-IDF for **spaCy word vectors** or **sentence-transformers**
-  embeddings for better semantic matching (e.g. catches synonyms TF-IDF
-  misses).
-- Add **intent classification** (train a classifier on intent labels
-  instead of pure similarity) if you have many overlapping FAQs.
-- Store FAQs in a database instead of a JSON file for larger datasets.
-- Add conversation memory / follow-up question handling.
+The app uses `deep-translator` for translation and `gTTS` for speech. Both need
+an internet connection. If translation or speech does not work, check the
+connection and try again after a few seconds.
